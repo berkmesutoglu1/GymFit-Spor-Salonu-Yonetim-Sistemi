@@ -1,0 +1,11 @@
+Admin Giriş Bilgileri
+
+Mail: admin@gym.com
+Şifre: 123456
+
+----------------------------
+
+Eğitmen Giriş Bilgileri
+
+Mail: egitmen@gym.com
+Şifre: egitmen

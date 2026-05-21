@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div>
+    <h2 class="text-center mb-4">Güvenli Ödeme Noktası</h2>
+    
+    <div class="credit-card-form">
+        <!-- Paket Bilgisi Özeti -->
+        <div class="glass-panel mb-4 text-center">
+            <h3>{{ paket.ad }}</h3>
+            <div class="package-price" style="font-size: 2rem;">₺{{ paket.fiyat }}</div>
+            <p class="text-muted">{{ paket.sure_ay }} Aylık Üyelik</p>
+        </div>
+
+        <!-- Sahte Kredi Kartı Görseli -->
+        <div class="card-visual">
+            <div class="card-chip"></div>
+            <div class="card-number-display" id="cc-display">**** **** **** ****</div>
+            <div class="card-details-display">
+                <div>
+                    <div style="font-size: 0.65rem;">Kart Sahibi</div>
+                    <div id="name-display">{{ current_user.ad_soyad|upper }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.65rem;">SKT</div>
+                    <div id="exp-display">MM/YY</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <form method="POST" action="{{ url_for('process_payment', package_id=paket.id) }}" id="payment-form">
+                <div class="form-group">
+                    <label>Kart Üzerindeki İsim</label>
+                    <input type="text" class="form-control" value="{{ current_user.ad_soyad }}" required onkeyup="document.getElementById('name-display').innerText = this.value.toUpperCase() || 'AD SOYAD';">
+                </div>
+                
+                <div class="form-group">
+                    <label>Kart Numarası</label>
+                    <input type="text" class="form-control" maxlength="19" placeholder="0000 0000 0000 0000" required onkeyup="
+                        let val = this.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                        let formatted = '';
+                        for(let i=0; i<val.length; i++) {
+                            if(i>0 && i%4 === 0) formatted += ' ';
+                            formatted += val[i];
+                        }
+                        this.value = formatted;
+                        document.getElementById('cc-display').innerText = formatted || '**** **** **** ****';
+                    ">
+                </div>
+                
+                <div class="grid grid-cols-2" style="gap: 1rem;">
+                    <div class="form-group">
+                        <label>Son Kullanma (AA/YY)</label>
+                        <input type="text" class="form-control" placeholder="MM/YY" maxlength="5" required onkeyup="
+                            let val = this.value.replace(/\//g, '');
+                            if (val.length > 2) val = val.substring(0, 2) + '/' + val.substring(2, 4);
+                            this.value = val;
+                            document.getElementById('exp-display').innerText = val || 'MM/YY';
+                        ">
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="text" class="form-control" placeholder="123" maxlength="3" required>
+                    </div>
+                </div>
+                
+                <button type="button" class="btn btn-accent btn-block mt-4" onclick="confirmPayment()">Ödemeyi Tamamla (₺{{ paket.fiyat }})</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal / Onay simülasyonu -->
+<style>
+@keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-8px) scale(1.05); }
+}
+#confirmModal {
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: white;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(34, 211, 238, 0.15);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+#confirmModal::backdrop {
+    background: rgba(8, 13, 28, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+</style>
+
+<dialog id="confirmModal">
+    <div style="margin-bottom: 2rem;">
+        <div style="font-size: 4rem; margin-bottom: 1rem; display: inline-block; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 0 15px rgba(34, 211, 238, 0.4));">💳</div>
+        <h3 style="margin-top: 0.5rem; font-size: 1.6rem; font-weight: 700; background: linear-gradient(135deg, #fff 0%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Satın Alma Onayı</h3>
+        <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin: 1rem 0 0 0;">
+            Seçtiğiniz paketi satın alma işlemini onaylıyor musunuz?
+        </p>
+        <div style="margin-top: 1.2rem; padding: 1rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 12px;">
+            <strong style="color: white; font-size: 1.1rem; display: block;">{{ paket.ad }}</strong>
+            <span style="color: var(--accent); font-size: 1.4rem; font-weight: 700; display: block; margin-top: 0.3rem;">₺{{ paket.fiyat }}</span>
+            <small style="color: var(--text-muted); display: block; margin-top: 0.2rem;">{{ paket.sure_ay }} Aylık Spor Salonu Üyeliği</small>
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+        <button id="cancelBtn" type="button" class="btn btn-danger" style="flex: 1; padding: 0.75rem 1rem; font-weight: 600;">İptal Et</button>
+        <button id="approveBtn" type="button" class="btn btn-accent" style="flex: 1; padding: 0.75rem 1rem; font-weight: 600;">Evet, Onayla</button>
+    </div>
+</dialog>
+
+<script>
+function confirmPayment() {
+    const form = document.getElementById('payment-form');
+    if(!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    const modal = document.getElementById('confirmModal');
+    modal.showModal();
+}
+
+document.getElementById('cancelBtn').addEventListener('click', function() {
+    document.getElementById('confirmModal').close();
+});
+
+document.getElementById('approveBtn').addEventListener('click', function() {
+    // Engelleme olmaması için butonu devre dışı bırakıp formu gönderelim
+    document.getElementById('approveBtn').disabled = true;
+    document.getElementById('approveBtn').innerText = 'İşleniyor...';
+    document.getElementById('payment-form').submit();
+});
+</script>
+
+{% endblock %}

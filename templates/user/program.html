@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div>
+    <h2>Kişisel Antrenman Programım</h2>
+    
+    <div class="mt-4">
+        {% if program %}
+            <div class="glass-panel" style="border-top: 4px solid var(--primary);">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h3 style="margin-bottom: 0.5rem;">{{ program.ad }}</h3>
+                        <div style="display: flex; gap: 1.5rem; align-items: center;">
+                            <p class="text-muted text-sm" style="margin: 0;">Eğitmen: <strong>{{ program.egitmen.ad_soyad }}</strong> | Süre: {{ program.sure_hafta }} Hafta</p>
+                            
+                            <!-- Eğitmen Puanlama Formu -->
+                            <form method="POST" action="{{ url_for('rate_trainer', trainer_id=program.egitmen.id) }}" style="margin: 0; display: flex; gap: 0.5rem; align-items: center; background: rgba(255,255,255,0.05); padding: 0.3rem 0.8rem; border-radius: 20px;">
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Eğitmeni Değerlendir:</span>
+                                <select name="rating" required style="background: transparent; color: #fbbf24; border: none; font-size: 1rem; outline: none; cursor: pointer;">
+                                    <option value="" disabled selected>Puan Ver</option>
+                                    <option value="5">⭐⭐⭐⭐⭐ Mükemmel</option>
+                                    <option value="4">⭐⭐⭐⭐ İyi</option>
+                                    <option value="3">⭐⭐⭐ Orta</option>
+                                    <option value="2">⭐⭐ Kötü</option>
+                                    <option value="1">⭐ Çok Kötü</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm" style="padding: 0.2rem 0.6rem; font-size: 0.8rem; background: rgba(59, 130, 246, 0.2); color: #3b82f6; border-radius: 10px;">Gönder</button>
+                            </form>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white;">Profile Dön</a>
+                </div>
+                
+                <div class="grid grid-cols-2" style="gap: 2rem;">
+                    {% for gun in program.gunler %}
+                    <div class="p-4" style="background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 style="margin:0; color: var(--accent);">{{ gun.gun_adi }}</h4>
+                            {% if gun.id in tamamlanan_gun_idler %}
+                                <span class="badge badge-success" style="font-size: 1rem; padding: 0.5rem 1rem;">✔ Tamamlandı</span>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('complete_workout', gun_id=gun.id) }}" style="margin:0;">
+                                    <button type="submit" class="btn btn-sm btn-primary">Antrenmanı Tamamla</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                        <table class="table" style="font-size: 0.95rem; margin-top: 0;">
+                            <thead>
+                                <tr>
+                                    <th>Egzersiz</th>
+                                    <th>Set</th>
+                                    <th>Tekrar</th>
+                                    <th>Ağırlık</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for egzersiz in gun.egzersizler %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ egzersiz.ad }}</strong> 
+                                        {% if egzersiz.notlar %}
+                                        <br><small class="text-muted">{{ egzersiz.notlar }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ egzersiz.set_sayisi }}</td>
+                                    <td>{{ egzersiz.tekrar }}</td>
+                                    <td>{{ egzersiz.agirlik or '-' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <div class="glass-panel text-center p-5">
+                <p class="text-muted" style="font-size: 1.2rem;">Size atanmış aktif bir program bulunmuyor.</p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary mt-4">Profile Dön</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

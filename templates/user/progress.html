@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div>
+    <h2>Gelişim Takibi</h2>
+    <p class="text-muted">Fiziksel gelişiminizi buradan takip edebilir ve yeni ölçümlerinizi ekleyebilirsiniz.</p>
+    
+    <div class="grid grid-cols-2 mt-4">
+        <!-- Sol Sütun: Gelişim Grafiği -->
+        <div>
+            {% if gelisim %}
+            <h3>Gelişim Grafiği (Kilo)</h3>
+            <div class="glass-panel">
+                <canvas id="kiloChart"></canvas>
+            </div>
+            {% else %}
+            <h3>Gelişim Grafiği</h3>
+            <div class="glass-panel text-center p-5">
+                <p class="text-muted">Grafik oluşturabilmek için lütfen kilo kaydı girin.</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Sağ Sütun: Gelişim Formu -->
+        <div>
+            <h3>Gelişim Kaydı Ekle</h3>
+            <div class="glass-panel mb-4">
+                <form method="POST" action="{{ url_for('add_progress') }}">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start;">
+                        <div class="form-group">
+                            <label style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.3rem; display: block;">Kilo (kg) <span style="color: var(--danger);">*</span></label>
+                            <input type="number" step="0.1" name="kilo" class="form-control" placeholder="Örn: 75.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.3rem; display: block;">Göğüs (cm)</label>
+                            <input type="number" step="0.1" name="gogus" class="form-control" placeholder="Örn: 102">
+                        </div>
+                        <div class="form-group">
+                            <label style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.3rem; display: block;">Bel (cm)</label>
+                            <input type="number" step="0.1" name="bel" class="form-control" placeholder="Örn: 85">
+                        </div>
+                        <div class="form-group">
+                            <label style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.3rem; display: block;">Kol (cm)</label>
+                            <input type="number" step="0.1" name="kol" class="form-control" placeholder="Örn: 38">
+                        </div>
+                    </div>
+                    <div style="text-align: right; margin-top: 1rem;">
+                        <button type="submit" class="btn btn-accent">Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if gelisim %}
+<script>
+    const ctx = document.getElementById('kiloChart').getContext('2d');
+    const labels = [
+        {% for k in gelisim %}
+            "{{ k.tarih.strftime('%d.%m') }}",
+        {% endfor %}
+    ];
+    const data = [
+        {% for k in gelisim %}
+            {{ k.kilo or 'null' }},
+        {% endfor %}
+    ];
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Kilo (kg)',
+                data: data,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+
+{% endblock %}

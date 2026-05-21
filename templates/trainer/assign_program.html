@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block content %}
+<div>
+    <div class="flex justify-between items-center mb-4">
+        <h2>{{ client.ad_soyad }} - Program Ata</h2>
+        <a href="{{ url_for('trainer_dashboard') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white;">İptal</a>
+    </div>
+
+    <div class="glass-panel" id="app">
+        <div class="form-group">
+            <label>Program Adı</label>
+            <input type="text" id="program_ad" class="form-control" placeholder="Örn: 1. Ay Başlangıç Programı" required>
+        </div>
+        <div class="form-group">
+            <label>Süre (Hafta)</label>
+            <input type="number" id="sure_hafta" class="form-control" value="4" required>
+        </div>
+        
+        <div id="gunler-container"></div>
+        
+        <button class="btn btn-sm btn-accent mt-4" onclick="addDay()">+ Yeni Gün Ekle</button>
+        <button class="btn btn-primary mt-4 btn-block" onclick="saveProgram()">Programı Kaydet</button>
+    </div>
+</div>
+
+<script>
+    let programData = { gunler: [] };
+    
+    const preDefinedExercises = [
+        "Bench Press (Göğüs Presi)", "Üst Göğüs Pres (Incline)", "Alt Göğüs Pres (Decline)", "Dambıl Yana Açış (Flyes)", "Kablo Çapraz (Crossover)", "Şınav", "Kelebek (Pec Deck)",
+        "Barfiks", "Lat Pulldown (Sırta Çekiş)", "Halter Kürek (Barbell Row)", "Oturarak Kablo Çekiş", "T-Bar Kürek", "Deadlift", "Yüze Çekiş (Face Pulls)",
+        "Omuz Pres (Overhead Press)", "Dambıl Yana Açış (Lateral Raise)", "Öne Açış (Front Raise)", "Arka Omuz (Reverse Pec Deck)", "Çeneye Çekiş (Upright Row)", "Arnold Pres",
+        "Squat", "Bacak İtiş (Leg Press)", "Lunge (Öne Adım)", "Bacak Uzatma (Leg Extension)", "Arka Bacak Bükme (Leg Curl)", "Kalf Kaldırma (Calf Raise)", "Düz Bacak Deadlift", "Bulgarian Split Squat",
+        "Halter Pazu Bükme (Barbell Curl)", "Dambıl Pazu Bükme", "Çekiç Bükme (Hammer Curl)", "Vaiz Bükme (Preacher Curl)", "Triceps Aşağı İtiş", "Baş Üstü Triceps Uzatma", "Alna Pres (Skull Crushers)", "Dips",
+        "Mekik (Crunches)", "Plank", "Bacak Kaldırma (Leg Raises)", "Rus Burması (Russian Twist)", "Kablo Mekik (Cable Crunch)", "Karın Tekerleği",
+        "Koşu Bandı", "Eliptik Bisiklet", "Kondisyon Bisikleti", "Kürek Makinesi", "Merdiven Makinesi (Stairmaster)"
+    ].sort();
+    
+    function addDay() {
+        programData.gunler.push({ gun_adi: 'Gün ' + (programData.gunler.length + 1), egzersizler: [] });
+        render();
+    }
+    
+    function addExercise(dayIndex) {
+        programData.gunler[dayIndex].egzersizler.push({
+            ad: preDefinedExercises[0], set_sayisi: 3, tekrar: '12', agirlik: '', notlar: ''
+        });
+        render();
+    }
+    
+    function updateVal(dIndex, eIndex, field, value) {
+        if(eIndex === null) {
+            programData.gunler[dIndex][field] = value;
+        } else {
+            programData.gunler[dIndex].egzersizler[eIndex][field] = value;
+        }
+    }
+    
+    function render() {
+        const container = document.getElementById('gunler-container');
+        container.innerHTML = '';
+        
+        programData.gunler.forEach((gun, dIndex) => {
+            let gunDiv = document.createElement('div');
+            gunDiv.className = 'mt-4 p-4';
+            gunDiv.style = 'background: rgba(255,255,255,0.05); border-radius: 8px; border-left: 4px solid var(--accent);';
+            
+            let gunHtml = `<input type="text" class="form-control mb-2" value="${gun.gun_adi}" onchange="updateVal(${dIndex}, null, 'gun_adi', this.value)">`;
+            
+            let exTable = `<table class="table" style="font-size:0.875rem;">
+                <tr><th>Egzersiz Adı</th><th>Set</th><th>Tekrar</th><th>Ağırlık</th><th>Notlar</th></tr>`;
+                
+            gun.egzersizler.forEach((ex, eIndex) => {
+                let optionsHtml = '';
+                preDefinedExercises.forEach(eName => {
+                    optionsHtml += `<option value="${eName}" ${ex.ad === eName ? 'selected' : ''}>${eName}</option>`;
+                });
+                
+                exTable += `<tr>
+                    <td>
+                        <select class="form-control" onchange="updateVal(${dIndex}, ${eIndex}, 'ad', this.value)">
+                            ${optionsHtml}
+                        </select>
+                    </td>
+                    <td><input type="number" class="form-control" value="${ex.set_sayisi}" onchange="updateVal(${dIndex}, ${eIndex}, 'set_sayisi', this.value)"></td>
+                    <td><input type="text" class="form-control" value="${ex.tekrar}" onchange="updateVal(${dIndex}, ${eIndex}, 'tekrar', this.value)"></td>
+                    <td><input type="text" class="form-control" placeholder="Opsiyonel" value="${ex.agirlik}" onchange="updateVal(${dIndex}, ${eIndex}, 'agirlik', this.value)"></td>
+                    <td><input type="text" class="form-control" placeholder="Opsiyonel" value="${ex.notlar}" onchange="updateVal(${dIndex}, ${eIndex}, 'notlar', this.value)"></td>
+                </tr>`;
+            });
+            
+            exTable += `</table>`;
+            gunHtml += exTable;
+            gunHtml += `<button class="btn btn-sm mt-2" style="background: rgba(255,255,255,0.1); color: white;" onclick="addExercise(${dIndex})">+ Egzersiz Ekle</button>`;
+            
+            gunDiv.innerHTML = gunHtml;
+            container.appendChild(gunDiv);
+        });
+    }
+    
+    function saveProgram() {
+        const payload = {
+            program_ad: document.getElementById('program_ad').value,
+            sure_hafta: document.getElementById('sure_hafta').value,
+            gunler: programData.gunler
+        };
+        
+        if(!payload.program_ad) {
+            alert("Lütfen program adını girin.");
+            return;
+        }
+        
+        fetch("{{ url_for('api_assign_program', user_id=client.id) }}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        }).then(res => res.json()).then(data => {
+            if(data.status === 'success') {
+                alert('Program başarıyla atandı!');
+                window.location.href = "{{ url_for('trainer_dashboard') }}";
+            } else {
+                alert('Bir hata oluştu!');
+            }
+        });
+    }
+    
+    // Init with 1 day
+    addDay();
+</script>
+{% endblock %}

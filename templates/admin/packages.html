@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div>
+    <div class="flex justify-between items-center mb-4">
+        <h2>Spor Paketleri</h2>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white;">Panele Dön</a>
+    </div>
+
+    <!-- Yeni Paket Ekleme -->
+    <div class="glass-panel mb-4">
+        <h3>Yeni Paket Ekle</h3>
+        <form method="POST" action="{{ url_for('admin_packages') }}" class="mt-4">
+            <input type="hidden" name="action" value="add">
+            
+            <div class="grid grid-cols-2">
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select name="kategori_id" class="form-control" required>
+                        <option value="" disabled selected>Seçiniz</option>
+                        {% for kat in kategoriler %}
+                        <option value="{{ kat.id }}">{{ kat.ad }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Paket Adı</label>
+                    <input type="text" name="ad" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Süre (Ay)</label>
+                    <input type="number" name="sure_ay" min="1" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Fiyat (₺)</label>
+                    <input type="number" name="fiyat" step="0.01" min="0" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Kontenjan Limiti (Kişi)</label>
+                    <input type="number" name="kontenjan_limiti" min="1" class="form-control" required>
+                </div>
+                
+                <div class="form-group" style="grid-column: span 1 / span 2;">
+                    <label>Açıklama</label>
+                    <textarea name="aciklama" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-accent mt-4">Paket Ekle</button>
+        </form>
+    </div>
+
+    <!-- Mevcut Paketler -->
+    <div class="glass-panel table-wrapper mt-4">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Kategori</th>
+                    <th>Ad</th>
+                    <th>Süre</th>
+                    <th>Fiyat</th>
+                    <th>Kontenjan</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in paketler %}
+                <tr>
+                    <td>{{ p.id }}</td>
+                    <td>{{ p.kategori.ad }}</td>
+                    <td>{{ p.ad }}</td>
+                    <td>{{ p.sure_ay }} Ay</td>
+                    <td>₺{{ p.fiyat }}</td>
+                    <td>{{ p.kontenjan_limiti }}</td>
+                    <td>
+                        <button onclick="openEditModal('{{ p.id }}', '{{ p.kategori_id }}', '{{ p.ad }}', '{{ p.sure_ay }}', '{{ p.fiyat }}', '{{ p.kontenjan_limiti }}', '{{ p.aciklama | escape }}')" class="btn btn-sm btn-accent" style="margin-right: 0.5rem;">Düzenle</button>
+                        <form method="POST" action="{{ url_for('admin_packages') }}" style="display:inline;" onsubmit="return confirm('Silmek istediğinize emin misiniz?');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id" value="{{ p.id }}">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">Sistemde henüz paket bulunmuyor.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Düzenleme Modalı -->
+<dialog id="editModal">
+    <button class="close-btn" onclick="document.getElementById('editModal').close()">&times;</button>
+    <h3 class="mb-4">Paketi Düzenle</h3>
+    <form method="POST" action="{{ url_for('admin_packages') }}">
+        <input type="hidden" name="action" value="edit">
+        <input type="hidden" name="id" id="edit_id">
+        
+        <div class="form-group mb-2">
+            <label>Kategori</label>
+            <select name="kategori_id" id="edit_kategori" class="form-control" required>
+                {% for kat in kategoriler %}
+                <option value="{{ kat.id }}">{{ kat.ad }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group mb-2">
+            <label>Paket Adı</label>
+            <input type="text" name="ad" id="edit_ad" class="form-control" required>
+        </div>
+        
+        <div class="grid grid-cols-2" style="gap: 1rem;">
+            <div class="form-group mb-2">
+                <label>Süre (Ay)</label>
+                <input type="number" name="sure_ay" id="edit_sure" min="1" class="form-control" required>
+            </div>
+            
+            <div class="form-group mb-2">
+                <label>Fiyat (₺)</label>
+                <input type="number" name="fiyat" id="edit_fiyat" step="0.01" min="0" class="form-control" required>
+            </div>
+        </div>
+        
+        <div class="form-group mb-2">
+            <label>Kontenjan Limiti</label>
+            <input type="number" name="kontenjan_limiti" id="edit_kontenjan" min="1" class="form-control" required>
+        </div>
+        
+        <div class="form-group mb-4">
+            <label>Açıklama</label>
+            <textarea name="aciklama" id="edit_aciklama" class="form-control" rows="2"></textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-primary w-100">Güncelle</button>
+    </form>
+</dialog>
+
+<script>
+function openEditModal(id, katId, ad, sure, fiyat, kontenjan, aciklama) {
+    document.getElementById('edit_id').value = id;
+    document.getElementById('edit_kategori').value = katId;
+    document.getElementById('edit_ad').value = ad;
+    document.getElementById('edit_sure').value = sure;
+    document.getElementById('edit_fiyat').value = fiyat;
+    document.getElementById('edit_kontenjan').value = kontenjan;
+    document.getElementById('edit_aciklama').value = aciklama !== 'None' ? aciklama : '';
+    
+    document.getElementById('editModal').showModal();
+}
+</script>
+
+{% endblock %}

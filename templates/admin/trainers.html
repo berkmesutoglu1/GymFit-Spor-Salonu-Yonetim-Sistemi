@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<div>
+    <div class="flex justify-between items-center mb-4">
+        <h2>Eğitmen Yönetimi</h2>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white;">Panele Dön</a>
+    </div>
+
+    <!-- Eğitmen Ekleme Formu -->
+    <div class="glass-panel mb-4">
+        <h3>Yeni Eğitmen Ekle</h3>
+        <form method="POST" action="{{ url_for('admin_trainers') }}">
+            <input type="hidden" name="action" value="add">
+            <div class="grid grid-cols-3" style="gap: 1rem;">
+                <div class="form-group">
+                    <label>Ad Soyad</label>
+                    <input type="text" name="ad_soyad" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>E-posta</label>
+                    <input type="email" name="eposta" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" name="sifre" class="form-control" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-accent mt-2">Eğitmen Ekle</button>
+        </form>
+    </div>
+
+    <!-- Eğitmen Listesi -->
+    <div class="glass-panel table-wrapper mt-4">
+        <h3>Kayıtlı Eğitmenler</h3>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ad Soyad</th>
+                    <th>E-posta</th>
+                    <th>Kayıt Tarihi</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trainer in egitmenler %}
+                <tr>
+                    <td>{{ trainer.id }}</td>
+                    <td>{{ trainer.ad_soyad }}</td>
+                    <td>{{ trainer.eposta }}</td>
+                    <td>{{ trainer.olusturulma_tarihi.strftime('%d.%m.%Y %H:%M') }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_trainers') }}" style="margin: 0; display: inline-block;" onsubmit="return confirm('Bu eğitmeni silmek istediğinize emin misiniz?');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id" value="{{ trainer.id }}">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">Sistemde henüz kayıtlı eğitmen bulunmuyor.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

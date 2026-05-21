@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block content %}
+<div>
+    <div class="flex justify-between items-center mb-4">
+        <h2><span style="font-size: 1.8rem;">💪</span> Eğitmen Paneli</h2>
+        <div style="color: var(--text-muted); font-size: 0.9rem;">
+            Hoş geldin, <span style="color: white; font-weight: bold;">{{ current_user.ad_soyad }}</span>
+        </div>
+    </div>
+    
+    <!-- Eğitmen İstatistik Kartları -->
+    <div class="grid grid-cols-3 mt-4" style="gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="glass-panel" style="padding: 1.5rem; position: relative; overflow: hidden; border-left: 4px solid var(--primary);">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 5rem; opacity: 0.05;">👥</div>
+            <h3 class="text-muted" style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">Sistemdeki Üyeler</h3>
+            <div style="font-size: 2.5rem; font-weight: 700; color: var(--primary);">{{ toplam_ogrenci }}</div>
+            <small style="color: var(--text-muted);">Gelişimini takip edebileceğin potansiyel öğrenciler</small>
+        </div>
+        
+        <div class="glass-panel" style="padding: 1.5rem; position: relative; overflow: hidden; border-left: 4px solid var(--accent);">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 5rem; opacity: 0.05;">📋</div>
+            <h3 class="text-muted" style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">Yazdığın Programlar</h3>
+            <div style="font-size: 2.5rem; font-weight: 700; color: var(--accent);">{{ toplam_program }}</div>
+            <small style="color: var(--text-muted);">Bugüne kadar oluşturduğun toplam antrenman sayısı</small>
+        </div>
+        
+        <div class="glass-panel" style="padding: 1.5rem; position: relative; overflow: hidden; border-left: 4px solid var(--success);">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 5rem; opacity: 0.05;">⭐</div>
+            <h3 class="text-muted" style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">Eğitmen Puanı</h3>
+            <div style="font-size: 2.5rem; font-weight: 700; color: var(--success);">{{ ortalama_puan }}/5</div>
+            <small style="color: var(--success); font-weight: 600;">{{ oy_sayisi }} öğrenci değerlendirmesi</small>
+        </div>
+    </div>
+
+    <!-- Üyeler Tablosu -->
+    <div class="glass-panel mt-4" style="padding: 0; overflow: hidden;">
+        <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0; color: white; display: flex; align-items: center; gap: 0.5rem;">
+                <span style="color: var(--primary);">🏋️‍♂️</span> Öğrenci ve Üye Yönetimi
+            </h3>
+        </div>
+        
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 600; font-size: 0.9rem;">ÜYE PROFİLİ</th>
+                    <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 600; font-size: 0.9rem;">İLETİŞİM</th>
+                    <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; text-align: right;">HIZLI İŞLEMLER</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                    <td style="padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), #1e3a8a); display: flex; justify-content: center; align-items: center; font-weight: bold; color: white; font-size: 1.2rem;">
+                            {{ client.ad_soyad[0] | upper }}
+                        </div>
+                        <div>
+                            <div style="color: white; font-weight: 600; font-size: 1.05rem;">{{ client.ad_soyad }}</div>
+                            <div style="color: var(--text-muted); font-size: 0.85rem;">ID: #{{ client.id }}</div>
+                        </div>
+                    </td>
+                    <td style="padding: 1rem 1.5rem;">
+                        <div style="color: var(--text-muted);">{{ client.eposta }}</div>
+                    </td>
+                    <td style="padding: 1rem 1.5rem; text-align: right;">
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                            <a href="{{ url_for('view_assign_program', user_id=client.id) }}" class="btn btn-sm" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.4); color: #3b82f6;">
+                                📝 Program Yaz
+                            </a>
+                            <a href="{{ url_for('view_client_progress', user_id=client.id) }}" class="btn btn-sm" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.4); color: #10b981;">
+                                📈 Gelişim Gör
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" style="padding: 3rem; text-align: center; color: var(--text-muted);">
+                        Sistemde henüz üye bulunmamaktadır.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block full_width_content %}
+    <!-- 
+    ==========================================
+    KAHRAMAN (HERO) ALANI
+    Sitenin ilk açılışında ziyaretçiyi karşılayan büyük resimli ve mesajlı alan.
+    ========================================== 
+    -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Sınırlarını Zorla, Potansiyelini Keşfet</h1>
+        <p>Modern ekipmanlar ve uzman eğitmenlerle hayalindeki vücuda kavuşmak için ilk adımı bugün at.</p>
+        <a href="#paketler" class="btn btn-accent btn-lg" style="padding: 1rem 2.5rem; font-size: 1.25rem;">Paketleri İncele</a>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+
+
+<!-- Özellikler (Neden Biz?) Bölümü -->
+<div class="features-section" style="padding: 4rem 0 1rem 0;">
+    <div class="text-center mb-4">
+        <h2 style="font-size: 2.5rem;">Neden <span style="color: var(--accent);">GymFit</span>?</h2>
+        <p class="text-muted" style="max-width: 600px; margin: 1rem auto 0 auto; line-height: 1.6;">Sadece bir spor salonu değil, hedeflerinize ulaşmanız için ihtiyacınız olan tüm imkanları sunan modern bir yaşam merkeziyiz.</p>
+    </div>
+    
+    <div class="grid grid-cols-4" style="gap: 2rem; margin-top: 3rem;">
+        <div class="glass-panel text-center" style="padding: 2.5rem 1.5rem; transition: transform 0.3s ease;">
+            <div style="font-size: 3.5rem; margin-bottom: 1rem; text-shadow: 0 0 20px rgba(59,130,246,0.5);">🏋️‍♂️</div>
+            <h3 style="margin-bottom: 1rem;">Uzman Eğitmenler</h3>
+            <p class="text-muted" style="font-size: 0.95rem; line-height: 1.6;">Alanında uzman antrenörlerimizle hedeflerinize güvenle ve en doğru formda ulaşın.</p>
+        </div>
+        <div class="glass-panel text-center" style="padding: 2.5rem 1.5rem; transition: transform 0.3s ease;">
+            <div style="font-size: 3.5rem; margin-bottom: 1rem; text-shadow: 0 0 20px rgba(59,130,246,0.5);">📱</div>
+            <h3 style="margin-bottom: 1rem;">Akıllı Takip Sistemi</h3>
+            <p class="text-muted" style="font-size: 0.95rem; line-height: 1.6;">Özel üye panelinizden antrenman günlerinizi görün, ölçülerinizi dijital ortamda takip edin.</p>
+        </div>
+        <div class="glass-panel text-center" style="padding: 2.5rem 1.5rem; transition: transform 0.3s ease;">
+            <div style="font-size: 3.5rem; margin-bottom: 1rem; text-shadow: 0 0 20px rgba(59,130,246,0.5);">🔥</div>
+            <h3 style="margin-bottom: 1rem;">Modern Ekipmanlar</h3>
+            <p class="text-muted" style="font-size: 0.95rem; line-height: 1.6;">Dünya standartlarındaki fitness makineleri ve havalandırma sistemleriyle üst düzey bir deneyim.</p>
+        </div>
+        <div class="glass-panel text-center" style="padding: 2.5rem 1.5rem; transition: transform 0.3s ease;">
+            <div style="font-size: 3.5rem; margin-bottom: 1rem; text-shadow: 0 0 20px rgba(59,130,246,0.5);">🥗</div>
+            <h3 style="margin-bottom: 1rem;">Beslenme Rehberi</h3>
+            <p class="text-muted" style="font-size: 0.95rem; line-height: 1.6;">Antrenmanlarınızı doğru beslenmeyle destekleyerek sonuç alma sürenizi yarıya indirin.</p>
+        </div>
+    </div>
+
+    <!-- Orta Boyutlu Video Bölümü -->
+    <div style="max-width: 1100px; margin: 5rem auto 2rem auto; position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.15);">
+        <video autoplay loop muted playsinline style="display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #000;">
+            <source src="{{ url_for('static', filename='video/video.mp4') }}" type="video/mp4">
+            Tarayıcınız video etiketini desteklemiyor.
+        </video>
+    </div>
+</div>
+
+<!-- Hakkımızda / Yaşam Tarzı Bölümü -->
+<div class="about-section text-center" style="padding: 5rem 0; max-width: 1200px; margin: 0 auto;">
+    <h2 style="font-size: 2.5rem; margin-bottom: 1.5rem;">Sadece Bir Salon Değil,<br><span style="color: var(--accent);">Bir Yaşam Tarzı</span></h2>
+    <p class="text-muted" style="font-size: 1.1rem; line-height: 1.8; margin-bottom: 2rem;">
+        İster yeni başlıyor olun, ister profesyonel bir sporcu... GymFit, hedeflerinize en hızlı ve en güvenli şekilde ulaşmanız için tasarlandı. Özel havalandırma sistemlerimiz, lüks cihazlarımız ve motivasyon dolu atmosferimizle antrenman yapmak günün en keyifli anı olacak.
+    </p>
+    <ul style="list-style: none; padding: 0; margin-bottom: 3rem; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+        <li style="display: flex; align-items: center;"><span style="color: var(--success); margin-right: 10px; font-size: 1.2rem;">✔</span> 1000m²'nin Üzerinde Geniş Alan</li>
+        <li style="display: flex; align-items: center;"><span style="color: var(--success); margin-right: 10px; font-size: 1.2rem;">✔</span> Düzenli Vücut Analizi</li>
+        <li style="display: flex; align-items: center;"><span style="color: var(--success); margin-right: 10px; font-size: 1.2rem;">✔</span> Hijyenik Giyinme Odaları</li>
+    </ul>
+    
+    <div style="position: relative; max-width: 1100px; margin: 0 auto;">
+        <img src="{{ url_for('static', filename='images/gym_interior.png') }}" alt="Modern Gym Interior" style="width: 100%; height: 500px; object-fit: cover; border-radius: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.05);">
+        
+        <div class="glass-panel" style="position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); padding: 1rem 2rem; border-top: 4px solid var(--accent); text-align: center; white-space: nowrap;">
+            <div style="font-size: 2rem; font-weight: 800; color: white;">VIP</div>
+            <div class="text-muted" style="font-size: 0.9rem;">Sınırlı Kontenjan (Max: 250)</div>
+        </div>
+    </div>
+</div>
+
+<div id="paketler" style="padding-top: 4rem; margin-bottom: 2rem; text-align: center;">
+    <h2 style="font-size: 2.5rem;">Üyelik Paketlerimiz</h2>
+    <p class="text-muted">Size en uygun paketi seçerek hemen başlayın.</p>
+</div>
+
+<div class="grid grid-cols-3 mt-4">
+    {% for paket in paketler %}
+    <div class="glass-panel package-card text-center">
+        <span class="badge badge-warning" style="margin-bottom: 1rem; display: inline-block;">{{ paket.kategori.ad }}</span>
+        <h3>{{ paket.ad }}</h3>
+        <div class="package-price">₺{{ paket.fiyat }}</div>
+        <div class="package-duration">{{ paket.sure_ay }} Aylık Üyelik</div>
+        <p class="package-desc mt-4">{{ paket.aciklama }}</p>
+        <div class="mt-4">
+            {% set aktif_uye_sayisi = paket.abonelikler|selectattr('aktif_mi', 'equalto', True)|list|length %}
+            <p class="text-muted" style="font-size: 0.875rem;">Kalan Kontenjan: {{ paket.kontenjan_limiti - aktif_uye_sayisi }} / {{ paket.kontenjan_limiti }}</p>
+        </div>
+        
+        <div class="mt-4">
+            {% if current_user.is_authenticated %}
+                {% if current_user.rol == 'user' %}
+                    <button onclick="checkCapacity({{ paket.id }}, '{{ url_for('buy_package', package_id=paket.id) }}')" class="btn btn-accent btn-block">Satın Al</button>
+                {% else %}
+                    <button class="btn btn-block" disabled style="background: rgba(255,255,255,0.1); color: var(--text-muted); cursor: not-allowed; border: 1px solid rgba(255,255,255,0.1);">Sadece Üyeler İçindir</button>
+                {% endif %}
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-accent btn-block">Satın Almak İçin Giriş Yap</a>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="glass-panel text-center" style="grid-column: 1 / -1;">
+        <p class="text-muted">Henüz paket eklenmemiş.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Kapasite Dolu Uyarı Modalı -->
+<dialog id="capacityErrorModal" style="max-width: 400px; text-align: center; border-left: 4px solid var(--danger);">
+    <button class="close-btn" onclick="document.getElementById('capacityErrorModal').close()">&times;</button>
+    <h3 style="color: var(--danger); margin-bottom: 1rem;">Kontenjan Dolu</h3>
+    <p>Üzgünüz, bu paket için kontenjan dolmuştur. Lütfen başka bir paket seçiniz veya daha sonra tekrar deneyiniz.</p>
+    <button class="btn btn-sm mt-4" style="background: rgba(255,255,255,0.1); color: white;" onclick="document.getElementById('capacityErrorModal').close()">Kapat</button>
+</dialog>
+
+<script>
+function checkCapacity(packageId, redirectUrl) {
+    fetch(`/api/check_capacity/${packageId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'full') {
+                document.getElementById('capacityErrorModal').showModal();
+            } else {
+                window.location.href = redirectUrl;
+            }
+        })
+        .catch(error => {
+            console.error('Error checking capacity:', error);
+            // Fallback: if check fails, just navigate normally
+            window.location.href = redirectUrl;
+        });
+}
+</script>
+
+{% endblock %}

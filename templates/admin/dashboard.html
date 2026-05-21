@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div>
+    <div class="flex justify-between items-center mb-4">
+        <h2><span style="font-size: 1.8rem;">👑</span> Yönetim Paneli</h2>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{{ url_for('admin_users') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2);">👥 Üyeler</a>
+            <a href="{{ url_for('admin_trainers') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2);">💪 Eğitmenler</a>
+            <a href="{{ url_for('admin_categories') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2);">🏷️ Kategoriler</a>
+            <a href="{{ url_for('admin_packages') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2);">📦 Paketler</a>
+            <a href="{{ url_for('admin_subscriptions') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2);">📋 Abonelikler</a>
+        </div>
+    </div>
+    
+    <!-- İstatistik Kartları -->
+    <div class="grid grid-cols-4 mt-4" style="gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="glass-panel" style="padding: 1.5rem; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 5rem; opacity: 0.05;">👥</div>
+            <h3 class="text-muted" style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">Kayıtlı Üye</h3>
+            <div style="font-size: 2.5rem; font-weight: 700; color: #3b82f6;">{{ user_count }}</div>
+            <small style="color: var(--success); font-weight: 600;">+ Son 30 günde artış</small>
+        </div>
+        
+        <div class="glass-panel" style="padding: 1.5rem; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 5rem; opacity: 0.05;">📦</div>
+            <h3 class="text-muted" style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">Aktif Paket Çeşidi</h3>
+            <div style="font-size: 2.5rem; font-weight: 700; color: var(--accent);">{{ package_count }}</div>
+            <small style="color: var(--text-muted);">Sistemde satışta olan paketler</small>
+        </div>
+        
+        <div class="glass-panel" style="padding: 1.5rem; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 5rem; opacity: 0.05;">⭐</div>
+            <h3 class="text-muted" style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">Aktif Abonelik</h3>
+            <div style="font-size: 2.5rem; font-weight: 700; color: var(--success);">{{ sub_count }}</div>
+            <small style="color: var(--success); font-weight: 600;">Şu an salonu kullananlar</small>
+        </div>
+
+        <div class="glass-panel" style="padding: 1.5rem; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(15,23,42,0.8));">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 5rem; opacity: 0.05;">💰</div>
+            <h3 class="text-muted" style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; color: #a7f3d0 !important;">Aylık Aktif Gelir</h3>
+            <div style="font-size: 2.5rem; font-weight: 700; color: #10b981;">₺{{ "{:,.2f}".format(toplam_kazanc) }}</div>
+            <small style="color: #6ee7b7;">Sistemdeki mevcut aboneliklerden</small>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <!-- Sol Sütun: Son Üyeler -->
+        <div>
+            <h3 style="margin-bottom: 1rem; color: white; display: flex; align-items: center; gap: 0.5rem;">
+                <span style="color: var(--accent);">⚡</span> Son Kayıt Olan Üyeler
+            </h3>
+            <div class="glass-panel" style="padding: 0; overflow: hidden;">
+                {% if son_uyeler %}
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <th style="padding: 1rem; color: var(--text-muted); font-weight: 600; font-size: 0.9rem;">ÜYE ADI</th>
+                            <th style="padding: 1rem; color: var(--text-muted); font-weight: 600; font-size: 0.9rem;">E-POSTA</th>
+                            <th style="padding: 1rem; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; text-align: right;">DURUM</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for uye in son_uyeler %}
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 1rem; display: flex; align-items: center; gap: 1rem;">
+                                <div style="width: 35px; height: 35px; border-radius: 50%; background: var(--primary); display: flex; justify-content: center; align-items: center; font-weight: bold; color: white;">
+                                    {{ uye.ad_soyad[0] | upper }}
+                                </div>
+                                <span style="color: white; font-weight: 500;">{{ uye.ad_soyad }}</span>
+                            </td>
+                            <td style="padding: 1rem; color: var(--text-muted);">{{ uye.eposta }}</td>
+                            <td style="padding: 1rem; text-align: right;">
+                                <span class="badge badge-success" style="font-size: 0.8rem;">Yeni Kayıt</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div style="padding: 1rem; text-align: center; border-top: 1px solid rgba(255,255,255,0.05);">
+                    <a href="{{ url_for('admin_users') }}" style="color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 500;">Tüm Üyeleri Görüntüle →</a>
+                </div>
+                {% else %}
+                <div style="padding: 3rem; text-align: center; color: var(--text-muted);">
+                    <p>Henüz sisteme kayıtlı üye bulunmamaktadır.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sağ Sütun: Hızlı İşlemler & Sistem -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Hızlı İşlemler -->
+            <div>
+                <h3 style="margin-bottom: 1rem; color: white; display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="color: var(--success);">🚀</span> Hızlı İşlemler
+                </h3>
+                <div class="glass-panel" style="padding: 1.5rem;">
+                    <a href="{{ url_for('admin_packages') }}" class="btn btn-block mb-3" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); color: white; text-align: left; display: flex; justify-content: space-between;">
+                        Yeni Paket Oluştur <span>+</span>
+                    </a>
+                    <a href="{{ url_for('admin_trainers') }}" class="btn btn-block mb-3" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: white; text-align: left; display: flex; justify-content: space-between;">
+                        Eğitmen Kadrosunu Yönet <span>→</span>
+                    </a>
+                    <a href="{{ url_for('admin_categories') }}" class="btn btn-block" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); color: white; text-align: left; display: flex; justify-content: space-between;">
+                        Kategori Ekle <span>+</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sistem Durumu -->
+            <div>
+                <h3 style="margin-bottom: 1rem; color: white; display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="color: #a855f7;">⚙️</span> Sistem Durumu
+                </h3>
+                <div class="glass-panel" style="padding: 1.5rem;">
+                    <div style="margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Salon Doluluk Oranı (Kapasite: {{ salon_kapasitesi }})</span>
+                            <span style="color: {% if doluluk_orani > 80 %}var(--danger){% elif doluluk_orani > 50 %}var(--accent){% else %}var(--success){% endif %}; font-size: 0.9rem; font-weight: bold;">%{{ doluluk_orani }}</span>
+                        </div>
+                        <div style="width: 100%; background: rgba(255,255,255,0.1); border-radius: 10px; height: 8px;">
+                            <div style="width: {{ doluluk_orani }}%; background: {% if doluluk_orani > 80 %}var(--danger){% elif doluluk_orani > 50 %}var(--accent){% else %}var(--success){% endif %}; height: 100%; border-radius: 10px; transition: width 1s ease-in-out;"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">Veritabanı Yükü</span>
+                            <span style="color: var(--accent); font-size: 0.9rem;">%12</span>
+                        </div>
+                        <div style="width: 100%; background: rgba(255,255,255,0.1); border-radius: 10px; height: 6px;">
+                            <div style="width: 12%; background: var(--accent); height: 100%; border-radius: 10px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

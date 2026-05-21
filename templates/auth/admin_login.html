@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div style="max-width: 400px; margin: 2rem auto;">
+    <div class="glass-panel" style="border-top: 4px solid var(--danger);">
+        <h2 class="text-center mb-4">Yönetici Girişi</h2>
+        <p class="text-center text-muted" style="font-size: 0.9rem; margin-bottom: 2rem;">Sadece yetkili personeller içindir.</p>
+        
+        <form method="POST" action="{{ url_for('admin_login') }}">
+            <div class="form-group">
+                <label for="eposta">Admin E-posta</label>
+                <input type="email" id="eposta" name="eposta" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="sifre">Admin Şifre</label>
+                <input type="password" id="sifre" name="sifre" class="form-control" required>
+            </div>
+            
+            <button type="submit" class="btn btn-danger btn-block mt-4">Yetkili Girişi Yap</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

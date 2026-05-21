@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div>
+    <div class="flex justify-between items-center mb-4">
+        <h2>Paket Kategorileri</h2>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white;">Panele Dön</a>
+    </div>
+
+    <!-- Yeni Kategori Ekleme -->
+    <div class="glass-panel mb-4">
+        <h3>Yeni Kategori Ekle</h3>
+        <form method="POST" action="{{ url_for('admin_categories') }}" class="mt-4">
+            <input type="hidden" name="action" value="add">
+            <div class="grid grid-cols-2">
+                <div class="form-group">
+                    <label>Kategori Adı</label>
+                    <input type="text" name="ad" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Açıklama</label>
+                    <input type="text" name="aciklama" class="form-control">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Kategori Ekle</button>
+        </form>
+    </div>
+
+    <!-- Mevcut Kategoriler -->
+    <div class="glass-panel table-wrapper mt-4">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ad</th>
+                    <th>Açıklama</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for kat in kategoriler %}
+                <tr>
+                    <td>{{ kat.id }}</td>
+                    <td>{{ kat.ad }}</td>
+                    <td>{{ kat.aciklama }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_categories') }}" style="display:inline;" onsubmit="return confirm('Bu kategoriyi silmek istediğinize emin misiniz? (İlgili paketler etkilenebilir)');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id" value="{{ kat.id }}">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">Sistemde henüz kategori bulunmuyor.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

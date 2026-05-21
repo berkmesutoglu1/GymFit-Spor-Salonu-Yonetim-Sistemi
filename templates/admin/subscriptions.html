@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div>
+    <div class="flex justify-between items-center mb-4">
+        <h2>Abonelikler ve Satın Alımlar</h2>
+        <div class="flex" style="gap: 1rem;">
+            <a href="{{ url_for('export_active_subscriptions') }}" class="btn btn-sm" style="background: var(--success); color: white;">📊 Aktifleri Excel İndir</a>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white;">Panele Dön</a>
+        </div>
+    </div>
+
+    <div class="glass-panel table-wrapper mt-4">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Kullanıcı (E-posta)</th>
+                    <th>Paket Adı</th>
+                    <th>Fiyat</th>
+                    <th>Tarihler</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in abonelikler %}
+                <tr>
+                    <td>{{ sub.id }}</td>
+                    <td>{{ sub.kullanici.ad_soyad }} <br><small class="text-muted">{{ sub.kullanici.eposta }}</small></td>
+                    <td>{{ sub.paket.ad }} <br><small class="text-muted">{{ sub.paket.kategori.ad }}</small></td>
+                    <td>₺{{ sub.paket.fiyat }}</td>
+                    <td><small>Başlangıç: {{ sub.baslangic_tarihi.strftime('%d.%m.%Y') }}<br>Bitiş: {{ sub.bitis_tarihi.strftime('%d.%m.%Y') }}</small></td>
+                    <td>
+                        {% if sub.aktif_mi and sub.bitis_tarihi > now %}
+                        <span class="badge badge-success">Aktif</span>
+                        {% else %}
+                        <span class="badge badge-danger">Doldu</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">Sistemde henüz satın alım bulunmuyor.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

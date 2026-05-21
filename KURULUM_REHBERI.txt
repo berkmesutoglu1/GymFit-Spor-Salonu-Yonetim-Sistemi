@@ -1,0 +1,22 @@
+KURULUM REHBERİ
+
+Bu proje Python (Flask) ve MySQL kullanılarak geliştirilmiştir. Projeyi bilgisayarınızda sorunsuz çalıştırmak için lütfen aşağıdaki adımları sırasıyla uygulayınız.
+
+--- ADIM 1: VERİTABANI (MySQL) KURULUMU ---
+1. Bilgisayarınızda XAMPP'ı açın ve MySQL'i aktif edin.
+2. MySQL kısmındaki Admin butonuna basarak phpMyAdmin açın.
+3. 'gym' adında YENİ BİR VERİTABANI oluşturun. (Karakter seti utf8mb4_turkish_ci önerilir).
+4. Proje klasörü içerisinde bulunan "gym_veritabani.sql" dosyasını bu oluşturduğunuz 'gym' veritabanının içine İÇE AKTARIN (Import).
+
+--- ADIM 2: GEREKLİ KÜTÜPHANELERİN KURULUMU ---
+1. Proje klasörünü terminalde (veya CMD/PowerShell) açın.
+2. Projenin çalışması için gereken tüm kütüphaneleri (Flask, SQLAlchemy, Pandas vb.) kurmak için şu komutu çalıştırın:
+   
+   python -m pip install -r requirements.txt
+
+--- ADIM 3: PROJEYİ ÇALIŞTIRMA ---
+1. Terminalde proje klasöründeyken şu komutu çalıştırın:
+   
+   python app.py
+
+2. Terminalde "Running on http://127.0.0.1:5000" yazısını gördüğünüzde, tarayıcınızdan http://localhost:5000 adresine giderek siteyi kullanmaya başlayabilirsiniz.

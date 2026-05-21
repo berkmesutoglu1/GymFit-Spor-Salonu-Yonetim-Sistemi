@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymFit - Spor Salonu</title>
+    <link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}" type="image/png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Sayfa F5 ile yenilenmişse (reload), animasyonu tekrar göstermek için hafızayı temizle
+        if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+            sessionStorage.removeItem('gymfit_loader_seen');
+        }
+
+        // Eğer kullanıcı siteye bu oturumda daha önce girdiyse ve sayfayı YENİLEMEDİYSE (sadece linke tıkladıysa) yükleme ekranını anında gizle
+        if (sessionStorage.getItem('gymfit_loader_seen')) {
+            document.write('<style>#loader-wrapper { display: none !important; } body { overflow: auto !important; }</style>');
+        }
+    </script>
+</head>
+<body class="loading {% if current_user.is_authenticated %}theme-{{ current_user.rol }}{% endif %} {% block body_class %}{% endblock %}">
+    <!-- Yükleme (Splash) Ekranı -->
+    <div id="loader-wrapper">
+        <div class="loader-logo">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="GymFit Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <h1 style="display: none; font-size: 3rem; margin:0; letter-spacing: 2px;">Gym<span style="color: var(--accent);">Fit</span></h1>
+        </div>
+    </div>
+
+    <nav>
+        <a href="{{ url_for('index') }}" class="brand" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="GymFit Logo" style="height: 50px; width: auto; mix-blend-mode: screen; filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.5));">
+            <span style="font-size: 1.5rem; font-weight: 700; color: white;">Gym<span style="color: #1d4ed8;">Fit</span></span>
+        </a>
+        <div class="menu">
+            <a href="{{ url_for('index') }}#paketler">Paketler</a>
+            {% if current_user.is_authenticated %}
+                {% if current_user.rol == 'user' %}
+                    <a href="{{ url_for('my_program') }}">Programım</a>
+                    <a href="{{ url_for('progress') }}">Gelişim Takibi</a>
+                {% endif %}
+                
+                {% if current_user.rol == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}">Yönetim Paneli</a>
+                {% elif current_user.rol == 'trainer' %}
+                    <a href="{{ url_for('trainer_dashboard') }}">Eğitmen Paneli</a>
+                {% else %}
+                    <a href="{{ url_for('dashboard') }}">Profilim</a>
+                {% endif %}
+                
+                <!-- Bildirim Çanı (Dropdown Menü) -->
+                <div class="dropdown" style="display: inline-block; margin-left: 1.5rem; position: relative;">
+                    <a href="#" id="notifDropdown" onclick="toggleNotif(event)" style="margin-left: 0;" aria-label="Bildirimler">
+                        🔔 
+                        {% if unread_notifications|length > 0 %}
+                            <span class="badge badge-danger" style="position: absolute; top: -10px; right: -15px; font-size: 0.7rem; padding: 0.15rem 0.4rem;">{{ unread_notifications|length }}</span>
+                        {% endif %}
+                    </a>
+                    <div id="notifMenu" class="glass-panel" style="display: none; position: absolute; right: 0; top: 100%; width: 300px; padding: 1rem; margin-top: 1rem; max-height: 400px; overflow-y: auto; z-index: 1000;">
+                        <h4 style="margin-top:0; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem;">Bildirimler</h4>
+                        {% for n in unread_notifications %}
+                            <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                <p style="margin:0 0 0.5rem 0; font-size: 0.9rem;">{{ n.mesaj }}</p>
+                                <div class="flex justify-between items-center">
+                                    <small class="text-muted">{{ n.tarih.strftime('%d.%m.%Y %H:%M') }}</small>
+                                    <a href="{{ url_for('read_notification', notif_id=n.id) }}" class="badge badge-success" style="text-decoration:none;">Okundu İşaretle</a>
+                                </div>
+                            </div>
+                        {% else %}
+                            <p class="text-muted text-center" style="margin:0;">Yeni bildirim yok.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <a href="{{ url_for('logout') }}" class="btn-primary" style="margin-left: 1.5rem;">Çıkış Yap</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Giriş Yap</a>
+                <a href="{{ url_for('register') }}" class="btn-primary">Kayıt Ol</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% block full_width_content %}{% endblock %}
+
+    <!-- 
+    ==========================================
+    ANA İÇERİK (MAIN CONTENT) BÖLÜMÜ
+    Diğer sayfaların (index, dashboard vb.) içeriği bu bloğun içine yerleşir
+    ========================================== 
+    -->
+    <!-- 
+    ==========================================
+    HATA VE BİLGİLENDİRME MESAJLARI (FLASH MESSAGES)
+    Giriş başarılı, hata, uyarı gibi tüm mesajlar burada listelenir.
+    ========================================== 
+    -->
+    <div class="container">
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- 
+    ==========================================
+    FOOTER BÖLÜMÜ
+    Tüm sayfalarda en altta görünecek kısım
+    ========================================== 
+    -->
+    <footer style="background-color: rgba(15, 23, 42, 0.95); border-top: 1px solid rgba(255, 255, 255, 0.05); padding: 4rem 2rem 1.5rem; margin-top: 4rem;">
+        <div class="container" style="max-width: 1200px; margin: 0 auto;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 3rem; margin-bottom: 3rem;">
+                
+                <!-- Marka ve Açıklama -->
+                <div>
+                    <a href="#" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none; margin-bottom: 1rem;">
+                        <span style="font-size: 1.8rem; font-weight: 700; color: white;">Gym<span style="color: var(--accent);">Fit</span></span>
+                    </a>
+                    <p style="color: var(--text-muted); line-height: 1.6; font-size: 0.95rem;">
+                        Hayalindeki fiziğe ulaşman için gereken tüm destek, en iyi programlar ve profesyonel eğitmen kadrosu GymFit'te seni bekliyor.
+                    </p>
+                </div>
+
+                <!-- Hızlı Bağlantılar -->
+                <div>
+                    <h4 style="color: white; margin-bottom: 1.2rem; font-size: 1.1rem;">Kurumsal</h4>
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.8rem;">
+                        <li><a href="{{ url_for('about') }}" style="color: var(--text-muted); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='var(--text-muted)'">Hakkımızda</a></li>
+                        <li><a href="{{ url_for('faq') }}" style="color: var(--text-muted); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='var(--text-muted)'">Sıkça Sorulan Sorular (SSS)</a></li>
+                        <li><a href="{{ url_for('terms') }}" style="color: var(--text-muted); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='var(--text-muted)'">Kullanıcı Sözleşmesi</a></li>
+                        <li><a href="{{ url_for('privacy') }}" style="color: var(--text-muted); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='var(--text-muted)'">Gizlilik Politikası</a></li>
+                    </ul>
+                </div>
+
+                <!-- İletişim -->
+                <div>
+                    <h4 style="color: white; margin-bottom: 1.2rem; font-size: 1.1rem;">İletişim</h4>
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.8rem; color: var(--text-muted);">
+                        <li style="display: flex; gap: 0.5rem;"><span style="color: var(--accent);">📍</span> Merkez Mah. Spor Cad. No:1</li>
+                        <li style="display: flex; gap: 0.5rem;"><span style="color: var(--accent);">📞</span> +90 (555) 123 45 67</li>
+                        <li style="display: flex; gap: 0.5rem;"><span style="color: var(--accent);">✉️</span> info@gymfit.com.tr</li>
+                    </ul>
+                </div>
+
+                <!-- Sosyal Medya -->
+                <div>
+                    <h4 style="color: white; margin-bottom: 1.2rem; font-size: 1.1rem;">Bizi Takip Edin</h4>
+                    <div style="display: flex; gap: 1rem;">
+                        <a href="#" style="color: white; background: rgba(255,255,255,0.05); padding: 0.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; transition: all 0.3s;" onmouseover="this.style.background='#3b5998'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35C.597 0 0 .597 0 1.325v21.351C0 23.403.597 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.597 1.323-1.324V1.325C24 .597 23.403 0 22.675 0z"/></svg>
+                        </a>
+                        <a href="#" style="color: white; background: rgba(255,255,255,0.05); padding: 0.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; transition: all 0.3s;" onmouseover="this.style.background='#1da1f2'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+                        </a>
+                        <a href="#" style="color: white; background: rgba(255,255,255,0.05); padding: 0.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; transition: all 0.3s;" onmouseover="this.style.background='#e1306c'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alt Çizgi ve Telif Hakkı -->
+            <div style="border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.5px;">
+                <p style="margin: 0;">&copy; 2026 GymFit Yönetim Sistemi. Tüm Hakları Saklıdır.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Sayfa yüklendiğinde yükleme ekranını yavaşça kaldır
+        window.addEventListener('load', function() {
+            if (!sessionStorage.getItem('gymfit_loader_seen')) {
+                setTimeout(function() {
+                    document.getElementById('loader-wrapper').classList.add('fade-out');
+                    document.body.classList.remove('loading');
+                    sessionStorage.setItem('gymfit_loader_seen', 'true');
+                }, 600); // Süre kısaltıldı (0.6 saniye)
+            } else {
+                document.body.classList.remove('loading');
+            }
+        });
+
+        function toggleNotif(e) {
+            e.preventDefault();
+            const menu = document.getElementById('notifMenu');
+            menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        }
+        document.addEventListener('click', function(e) {
+            const drop = document.querySelector('.dropdown');
+            if(drop && !drop.contains(e.target)) {
+                document.getElementById('notifMenu').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

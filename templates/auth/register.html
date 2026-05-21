@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div style="max-width: 400px; margin: 2rem auto;">
+    <div class="glass-panel">
+        <h2 class="text-center mb-4">Kayıt Ol</h2>
+        
+        <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+            <div class="form-group">
+                <label for="ad_soyad">Ad Soyad</label>
+                <input type="text" id="ad_soyad" name="ad_soyad" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="eposta">E-posta Adresi</label>
+                <input type="email" id="eposta" name="eposta" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="sifre">Şifre</label>
+                <input type="password" id="sifre" name="sifre" class="form-control" required>
+            </div>
+            
+            <button type="submit" class="btn btn-accent btn-block mt-4">Kayıt Ol</button>
+            <p class="text-center mt-4">Zaten hesabınız var mı? <a href="{{ url_for('login') }}" style="color: var(--primary);">Giriş Yap</a></p>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const passwordInput = document.getElementById('sifre');
+    const password = passwordInput.value;
+    
+    const hasUpper = /[A-Z]/.test(password);
+    const hasDigit = /[0-9]/.test(password);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
+    if (password.length < 8 || !hasUpper || !hasDigit || !hasSpecial) {
+        e.preventDefault();
+        
+        // Remove previous custom warnings
+        const oldAlerts = document.querySelectorAll('.flash-messages .alert-password-warning');
+        oldAlerts.forEach(el => el.remove());
+        
+        // Create new gorgeous alert matching the exact required warning text
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-danger alert-password-warning';
+        alertDiv.innerHTML = 'Şifreniz en az 8 karakter, 1 büyük harf, 1 sayı ve 1 sembol (!@#$ vb.) içermelidir.';
+        
+        const flashContainer = document.querySelector('.flash-messages');
+        if (flashContainer) {
+            flashContainer.appendChild(alertDiv);
+        } else {
+            const newFlashContainer = document.createElement('div');
+            newFlashContainer.className = 'flash-messages';
+            newFlashContainer.appendChild(alertDiv);
+            document.querySelector('.container').insertBefore(newFlashContainer, document.querySelector('.container').firstChild);
+        }
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+});
+</script>
+
+{% endblock %}

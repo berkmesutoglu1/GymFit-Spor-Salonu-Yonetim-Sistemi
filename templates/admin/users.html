@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div>
+    <div class="flex justify-between items-center mb-4">
+        <h2>Kayıtlı Üyeler</h2>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white;">Panele Dön</a>
+    </div>
+
+    <div class="glass-panel table-wrapper mt-4">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ad Soyad</th>
+                    <th>E-posta</th>
+                    <th>Durum</th>
+                    <th>Kayıt Tarihi</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in kullanicilar %}
+                <tr style="{{ 'opacity: 0.6;' if user.yasakli_mi else '' }}">
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.ad_soyad }}</td>
+                    <td>{{ user.eposta }}</td>
+                    <td>
+                        {% if user.yasakli_mi %}
+                            <span class="badge badge-danger">Yasaklı</span>
+                            <small class="block text-muted" style="font-size: 0.75rem;">{{ user.yasak_nedeni }}</small>
+                        {% else %}
+                            <span class="badge badge-success">Aktif</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.olusturulma_tarihi.strftime('%d.%m.%Y %H:%M') }}</td>
+                    <td>
+                        <div class="flex gap-2">
+                            {% if user.yasakli_mi %}
+                                <form method="POST" action="{{ url_for('admin_users') }}" style="margin: 0;">
+                                    <input type="hidden" name="action" value="unban">
+                                    <input type="hidden" name="id" value="{{ user.id }}">
+                                    <button type="submit" class="btn btn-sm btn-success">Yasağı Kaldır</button>
+                                </form>
+                            {% else %}
+                                <button onclick="openBanModal('{{ user.id }}', '{{ user.ad_soyad }}')" class="btn btn-sm btn-warning">Yasakla</button>
+                            {% endif %}
+
+                            <form method="POST" action="{{ url_for('admin_users') }}" style="margin: 0;" onsubmit="return confirm('Bu üyeyi tamamen silmek istediğinize emin misiniz?');">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="id" value="{{ user.id }}">
+                                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">Sistemde henüz kayıtlı üye bulunmuyor.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Yasaklama Modalı -->
+<dialog id="banModal" style="max-width: 400px; width: 100%;">
+    <button class="close-btn" onclick="document.getElementById('banModal').close()">&times;</button>
+    <h3>Üye Yasakla</h3>
+    <p id="banUserName" class="text-muted mb-4"></p>
+    
+    <form method="POST" action="{{ url_for('admin_users') }}">
+        <input type="hidden" name="action" value="ban">
+        <input type="hidden" id="banUserId" name="id">
+        
+        <div class="form-group mb-4">
+            <label for="neden">Yasaklama Nedeni</label>
+            <textarea name="neden" id="neden" class="form-control" rows="3" placeholder="Yasaklama nedenini buraya yazın..." required></textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-danger btn-block">Yasaklamayı Onayla</button>
+    </form>
+</dialog>
+
+<script>
+function openBanModal(id, name) {
+    document.getElementById('banUserId').value = id;
+    document.getElementById('banUserName').innerText = name + " adlı üyeyi yasaklıyorsunuz.";
+    document.getElementById('banModal').showModal();
+}
+</script>
+
+{% endblock %}

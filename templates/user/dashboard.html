@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div>
+    <h2>Hoş Geldiniz, {{ current_user.ad_soyad }}</h2>
+    <p class="text-muted">Profiliniz ve gelişim takibiniz.</p>
+    
+    <!-- İstatistik Kartları (Stat Cards) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+        <div class="glass-panel text-center" style="padding: 1.5rem; border-top: 4px solid var(--accent);">
+            <h4 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Üye Numarası</h4>
+            <div style="font-size: 2rem; font-weight: 700;">#{{ current_user.id }}</div>
+        </div>
+        <div class="glass-panel text-center" style="padding: 1.5rem; border-top: 4px solid var(--success);">
+            <h4 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Kayıt Tarihi</h4>
+            <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.5rem;">{{ current_user.olusturulma_tarihi.strftime('%d.%m.%Y') }}</div>
+        </div>
+        <div class="glass-panel text-center" style="padding: 1.5rem; border-top: 4px solid var(--warning);">
+            <h4 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Aktif Abonelik</h4>
+            <div style="font-size: 2rem; font-weight: 700;">{{ abonelikler|length }}</div>
+        </div>
+        <div class="glass-panel text-center" style="padding: 1.5rem; border-top: 4px solid #8b5cf6;">
+            <h4 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Hesap Durumu</h4>
+            <div style="font-size: 1.5rem; font-weight: 700; color: var(--success); margin-top: 0.5rem;">Aktif Onaylı</div>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+        <!-- Sol Sütun: Aktif Abonelikler -->
+        <div>
+            <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.5rem;">📦</span> Aboneliklerim
+            </h3>
+            {% if abonelikler %}
+                {% for sub in abonelikler %}
+                {% set days_passed = (now - sub.baslangic_tarihi).days %}
+                {% set expected_days = sub.paket.sure_ay * 30 %}
+                {% set actual_days = (sub.bitis_tarihi - sub.baslangic_tarihi).days %}
+                {% set is_frozen = actual_days > (expected_days + 5) %}
+                
+                <div class="glass-panel mb-4" style="border-left: 4px solid {% if is_frozen %}var(--accent){% else %}var(--success){% endif %}; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h4 style="margin-bottom: 0.5rem; font-size: 1.2rem;">{{ sub.paket.ad }} 
+                            {% if is_frozen %}<span class="badge badge-accent" style="font-size: 0.7rem; margin-left: 0.5rem;">❄️ Donduruldu (+1 Ay)</span>{% endif %}
+                        </h4>
+                        <small class="text-muted" style="font-size: 0.9rem;">Kategori: <span style="color: white;">{{ sub.paket.kategori.ad }}</span> | Bitiş: <strong style="color: white;">{{ sub.bitis_tarihi.strftime('%d.%m.%Y') }}</strong></small>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        {% if days_passed <= 7 %}
+                        <form method="POST" action="{{ url_for('refund_subscription', sub_id=sub.id) }}" onsubmit="return confirm('Bu paketi iade etmek istediğinize emin misiniz? Paket iptal edilecek ve ücret iade süreciniz başlatılacaktır.');">
+                            <button type="submit" class="btn btn-sm" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.5); color: #ef4444;">İade Et ({{ 7 - days_passed }} Gün Kaldı)</button>
+                        </form>
+                        {% endif %}
+                        
+                        {% if sub.paket.sure_ay >= 6 and not is_frozen %}
+                        <form method="POST" action="{{ url_for('freeze_subscription', sub_id=sub.id) }}" onsubmit="return confirm('Aboneliğinizi 1 ay (30 gün) dondurmak istediğinize emin misiniz? Bitiş tarihiniz 30 gün ileri atılacaktır. Bu işlemi yılda sadece 1 kez yapabilirsiniz.');">
+                            <button type="submit" class="btn btn-sm" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.5); color: #3b82f6;">❄️ 1 Ay Dondur</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="glass-panel text-center mb-4" style="padding: 3rem 1rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">😔</div>
+                    <p class="text-muted" style="font-size: 1.1rem;">Şu an aktif bir aboneliğiniz bulunmuyor.</p>
+                    <p class="text-muted" style="margin-bottom: 1.5rem;">Hemen bir paket seçerek antrenmanlara başlayın!</p>
+                    <a href="{{ url_for('index') }}#paketler" class="btn btn-accent" style="padding: 0.8rem 2rem;">Paketleri İncele</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sağ Sütun: Hızlı İşlemler ve Profil Bilgileri -->
+        <div>
+            <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.5rem;">⚡</span> Hızlı İşlemler
+            </h3>
+            <div class="glass-panel" style="padding: 1.5rem;">
+                <a href="{{ url_for('my_program') }}" class="btn btn-block mb-3" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); color: white; text-align: left; display: flex; justify-content: space-between;">
+                    Antrenman Programım <span>→</span>
+                </a>
+                <a href="{{ url_for('progress') }}" class="btn btn-block mb-3" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: white; text-align: left; display: flex; justify-content: space-between;">
+                    Gelişim Takibi Ekle <span>→</span>
+                </a>
+                <a href="{{ url_for('index') }}#paketler" class="btn btn-block" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); color: white; text-align: left; display: flex; justify-content: space-between;">
+                    Yeni Paket Satın Al <span>→</span>
+                </a>
+            </div>
+
+            <h3 style="margin-bottom: 1rem; margin-top: 2rem; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.5rem;">👤</span> Hesap Bilgileri
+            </h3>
+            <div class="glass-panel" style="padding: 1.5rem;">
+                <p style="margin-bottom: 0.5rem;"><strong class="text-muted">Ad Soyad:</strong> <br>{{ current_user.ad_soyad }}</p>
+                <p style="margin-bottom: 0.5rem;"><strong class="text-muted">E-Posta:</strong> <br>{{ current_user.eposta }}</p>
+                <p style="margin-bottom: 0;"><strong class="text-muted">Hesap Rolü:</strong> <br><span class="badge badge-warning mt-1">Standart Üye</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
